@@ -132,7 +132,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   github: DEVELOPER_PROFILE.github,
   linkedin: DEVELOPER_PROFILE.linkedin,
   primaryPortrait: DEVELOPER_PROFILE.portraits.primary,
-  secondaryPortrait: DEVELOPER_PROFILE.portraits.secondary,
+  secondaryPortrait: DEVELOPER_PROFILE.portraits.primary,
   highlights: [
     { label: 'Academic Track', value: 'MCA · 2024–2026' },
     { label: 'Primary Focus', value: 'Full-Stack & GenAI' },

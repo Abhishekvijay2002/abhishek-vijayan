@@ -172,11 +172,11 @@ export function TimelineSection({ section }: { section?: PortfolioSectionData })
             <div className="mt-8 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
               {!portraitFailed ? (
                 <img
-                  src={siteConfig.secondaryPortrait}
-                  alt={`${siteConfig.name} working with code modules`}
+                  src={siteConfig.primaryPortrait}
+                  alt={`${siteConfig.name} — studio portrait`}
                   referrerPolicy="no-referrer"
                   onError={() => setPortraitFailed(true)}
-                  className="aspect-[16/10] w-full object-cover object-center"
+                  className="aspect-[16/10] w-full object-cover object-top"
                 />
               ) : (
                 <div className="flex aspect-[16/10] w-full flex-col items-center justify-center bg-zinc-900 p-6 text-center">

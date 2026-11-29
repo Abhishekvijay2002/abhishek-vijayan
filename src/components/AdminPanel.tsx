@@ -614,14 +614,15 @@ export function AdminPanel() {
                       onChange={(v) => setProfileDraft((p) => ({ ...p, linkedin: v }))}
                     />
                     <FieldInput
-                      label="Primary Portrait Path / URL"
+                      label="Studio Portrait Path / URL"
                       value={profileDraft.primaryPortrait}
-                      onChange={(v) => setProfileDraft((p) => ({ ...p, primaryPortrait: v }))}
-                    />
-                    <FieldInput
-                      label="Secondary Portrait Path / URL"
-                      value={profileDraft.secondaryPortrait}
-                      onChange={(v) => setProfileDraft((p) => ({ ...p, secondaryPortrait: v }))}
+                      onChange={(v) =>
+                        setProfileDraft((p) => ({
+                          ...p,
+                          primaryPortrait: v,
+                          secondaryPortrait: v,
+                        }))
+                      }
                     />
                   </div>
 

@@ -16,13 +16,11 @@ export function HeroSection() {
   const { siteConfig, projects, skills, timeline } = usePortfolio();
   const sectionRef = useRef<HTMLElement>(null);
   const [badgeOffset, setBadgeOffset] = useState({ px: 0, py: 0 });
-  const [activePortrait, setActivePortrait] = useState<'primary' | 'secondary'>('primary');
   const [imgError, setImgError] = useState(false);
   const [videoAvailable, setVideoAvailable] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
 
-  const portraitSrc =
-    activePortrait === 'primary' ? siteConfig.primaryPortrait : siteConfig.secondaryPortrait;
+  const portraitSrc = siteConfig.primaryPortrait;
 
   useEffect(() => {
     setImgError(false);
@@ -180,31 +178,6 @@ export function HeroSection() {
                     </div>
                   );
                 })}
-
-                <div className="absolute right-0 bottom-5 z-20 flex items-center gap-1 rounded-lg border border-zinc-700/80 bg-[#09090b]/90 p-1">
-                  <button
-                    type="button"
-                    onClick={() => setActivePortrait('primary')}
-                    className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                      activePortrait === 'primary'
-                        ? 'bg-zinc-100 text-zinc-950'
-                        : 'text-zinc-400 hover:text-zinc-100'
-                    }`}
-                  >
-                    Studio I
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActivePortrait('secondary')}
-                    className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
-                      activePortrait === 'secondary'
-                        ? 'bg-zinc-100 text-zinc-950'
-                        : 'text-zinc-400 hover:text-zinc-100'
-                    }`}
-                  >
-                    Studio II
-                  </button>
-                </div>
               </div>
 
               <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-400 sm:hidden">

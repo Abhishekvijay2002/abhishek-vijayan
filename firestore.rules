@@ -1,0 +1,271 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        request.auth.token.email == 'bhshkvijayan@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+        'name', 'role', 'degree', 'location', 'bio',
+        'email', 'github', 'linkedin', 'primaryPortrait',
+        'secondaryPortrait', 'highlights', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'role', 'degree', 'location', 'bio',
+        'email', 'github', 'linkedin', 'primaryPortrait',
+        'secondaryPortrait', 'highlights', 'updatedAt'
+      ]) &&
+      isValidStr(data.name, 1, 100) &&
+      isValidStr(data.role, 1, 120) &&
+      isValidStr(data.degree, 1, 120) &&
+      isValidStr(data.location, 1, 100) &&
+      isValidStr(data.bio, 1, 600) &&
+      isValidStr(data.email, 3, 160) &&
+      isValidStr(data.github, 1, 240) &&
+      isValidStr(data.linkedin, 1, 240) &&
+      isValidStr(data.primaryPortrait, 1, 500) &&
+      isValidStr(data.secondaryPortrait, 1, 500) &&
+      data.highlights is list &&
+      data.highlights.size() <= 6 &&
+      (data.highlights.size() == 0 || data.highlights[0] is map) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSection(data) {
+      return data.keys().hasAll([
+        'slug', 'kind', 'builtinKey', 'kicker', 'title',
+        'subtitle', 'layout', 'visible', 'order', 'items', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'slug', 'kind', 'builtinKey', 'kicker', 'title',
+        'subtitle', 'layout', 'visible', 'order', 'items', 'updatedAt'
+      ]) &&
+      isValidStr(data.slug, 1, 64) &&
+      data.slug.matches('^[a-z0-9-]+$') &&
+      data.kind in ['builtin', 'custom'] &&
+      data.builtinKey in ['hero', 'projects', 'skills', 'timeline', 'contact', 'none'] &&
+      isValidStr(data.kicker, 0, 120) &&
+      isValidStr(data.title, 1, 160) &&
+      isValidStr(data.subtitle, 0, 500) &&
+      data.layout in ['cards', 'list', 'text'] &&
+      data.visible is bool &&
+      data.order is number &&
+      data.items is list &&
+      data.items.size() <= 12 &&
+      (data.items.size() == 0 || data.items[0] is map) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'index', 'title', 'category', 'year', 'summary',
+        'architectureNote', 'stack', 'metrics', 'liveUrl',
+        'githubUrl', 'featured', 'visible', 'order',
+        'accent', 'previewType', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'index', 'title', 'category', 'year', 'summary',
+        'architectureNote', 'stack', 'metrics', 'liveUrl',
+        'githubUrl', 'featured', 'visible', 'order',
+        'accent', 'previewType', 'updatedAt'
+      ]) &&
+      isValidStr(data.index, 1, 10) &&
+      isValidStr(data.title, 1, 140) &&
+      data.category in ['Full-Stack', 'AI Agents', 'Developer Tools'] &&
+      isValidStr(data.year, 4, 16) &&
+      isValidStr(data.summary, 1, 600) &&
+      isValidStr(data.architectureNote, 0, 600) &&
+      data.stack is list &&
+      data.stack.size() <= 10 &&
+      (data.stack.size() == 0 || data.stack[0] is string) &&
+      data.metrics is list &&
+      data.metrics.size() <= 6 &&
+      (data.metrics.size() == 0 || data.metrics[0] is map) &&
+      isValidStr(data.liveUrl, 0, 300) &&
+      isValidStr(data.githubUrl, 0, 300) &&
+      data.featured is bool &&
+      data.visible is bool &&
+      data.order is number &&
+      data.accent in ['cyan', 'amber'] &&
+      data.previewType in ['ecommerce', 'agent', 'schematool'] &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll([
+        'name', 'category', 'focus', 'proficiency', 'visible', 'order', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'name', 'category', 'focus', 'proficiency', 'visible', 'order', 'updatedAt'
+      ]) &&
+      isValidStr(data.name, 1, 100) &&
+      data.category in ['Frontend', 'Backend', 'Databases', 'Generative AI'] &&
+      isValidStr(data.focus, 1, 300) &&
+      isValidStr(data.proficiency, 1, 60) &&
+      data.visible is bool &&
+      data.order is number &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidTimelineEntry(data) {
+      return data.keys().hasAll([
+        'index', 'period', 'title', 'organization', 'location',
+        'summary', 'highlights', 'visible', 'order', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'index', 'period', 'title', 'organization', 'location',
+        'summary', 'highlights', 'visible', 'order', 'updatedAt'
+      ]) &&
+      isValidStr(data.index, 1, 10) &&
+      isValidStr(data.period, 1, 60) &&
+      isValidStr(data.title, 1, 160) &&
+      isValidStr(data.organization, 1, 160) &&
+      isValidStr(data.location, 1, 100) &&
+      isValidStr(data.summary, 1, 500) &&
+      data.highlights is list &&
+      data.highlights.size() <= 8 &&
+      (data.highlights.size() == 0 || data.highlights[0] is string) &&
+      data.visible is bool &&
+      data.order is number &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll([
+        'name', 'email', 'message', 'status', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'name', 'email', 'message', 'status', 'createdAt'
+      ]) &&
+      isValidStr(data.name, 1, 120) &&
+      isValidStr(data.email, 3, 160) &&
+      data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+      isValidStr(data.message, 1, 2000) &&
+      data.status in ['new', 'read', 'archived'] &&
+      data.createdAt is timestamp;
+    }
+
+    // --- Connection Check Document ---
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // --- Admin Registry (Immutable via Client SDKs) ---
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Global Site Config ---
+    match /site_config/{configId} {
+      allow get: if isValidId(configId) && (configId == 'main' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(configId) && isValidSiteConfig(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(configId) && isValidSiteConfig(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'degree', 'location', 'bio',
+          'email', 'github', 'linkedin', 'primaryPortrait',
+          'secondaryPortrait', 'highlights', 'updatedAt'
+        ]) && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // --- Dynamic & Built-in Portfolio Sections ---
+    match /sections/{sectionId} {
+      allow get: if isValidId(sectionId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isAdmin() && isValidId(sectionId) && isValidSection(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(sectionId) && isValidSection(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'kind', 'builtinKey', 'kicker', 'title',
+          'subtitle', 'layout', 'visible', 'order', 'items', 'updatedAt'
+        ]) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(sectionId);
+    }
+
+    // --- Bento-Grid Projects ---
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isAdmin() && isValidId(projectId) && isValidProject(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(projectId) && isValidProject(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'index', 'title', 'category', 'year', 'summary',
+          'architectureNote', 'stack', 'metrics', 'liveUrl',
+          'githubUrl', 'featured', 'visible', 'order',
+          'accent', 'previewType', 'updatedAt'
+        ]) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    // --- Skills Showcase ---
+    match /skills/{skillId} {
+      allow get: if isValidId(skillId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isAdmin() && isValidId(skillId) && isValidSkill(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(skillId) && isValidSkill(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'focus', 'proficiency', 'visible', 'order', 'updatedAt'
+        ]) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(skillId);
+    }
+
+    // --- Academic & Experience Timeline ---
+    match /timeline/{entryId} {
+      allow get: if isValidId(entryId) && (existing().visible == true || isAdmin());
+      allow list: if resource.data.visible == true || isAdmin();
+      allow create: if isAdmin() && isValidId(entryId) && isValidTimelineEntry(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(entryId) && isValidTimelineEntry(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'index', 'period', 'title', 'organization', 'location',
+          'summary', 'highlights', 'visible', 'order', 'updatedAt'
+        ]) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(entryId);
+    }
+
+    // --- Contact Inquiries (Strict PII Isolation) ---
+    match /messages/{messageId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(messageId) && isValidMessage(incoming()) &&
+        incoming().status == 'new' && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(messageId) && isValidMessage(incoming()) &&
+        incoming().name == existing().name &&
+        incoming().email == existing().email &&
+        incoming().message == existing().message &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+  }
+}

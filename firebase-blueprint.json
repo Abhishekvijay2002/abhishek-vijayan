@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global developer portfolio profile, hero copy, social links, and summary highlights.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "degree": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "bio": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "github": { "type": "string", "maxLength": 240 },
+        "linkedin": { "type": "string", "maxLength": 240 },
+        "primaryPortrait": { "type": "string", "maxLength": 500 },
+        "secondaryPortrait": { "type": "string", "maxLength": 500 },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 6 summary highlights shown beneath the hero.",
+          "maxLength": 6
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "role",
+        "degree",
+        "location",
+        "bio",
+        "email",
+        "github",
+        "linkedin",
+        "primaryPortrait",
+        "secondaryPortrait",
+        "highlights",
+        "updatedAt"
+      ]
+    },
+    "PortfolioSection": {
+      "title": "PortfolioSection",
+      "description": "Configurable built-in or custom portfolio section with ordering, visibility, and optional content items.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "kind": { "type": "string", "enum": ["builtin", "custom"] },
+        "builtinKey": { "type": "string", "enum": ["hero", "projects", "skills", "timeline", "contact", "none"] },
+        "kicker": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 500 },
+        "layout": { "type": "string", "enum": ["cards", "list", "text"] },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "items": {
+          "type": "array",
+          "description": "Up to 12 custom content items rendered for custom sections.",
+          "maxLength": 12
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "kind",
+        "builtinKey",
+        "kicker",
+        "title",
+        "subtitle",
+        "layout",
+        "visible",
+        "order",
+        "items",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Bento-grid engineering project showcase entry.",
+      "type": "object",
+      "properties": {
+        "index": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Full-Stack", "AI Agents", "Developer Tools"] },
+        "year": { "type": "string", "minLength": 4, "maxLength": 16 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "architectureNote": { "type": "string", "maxLength": 600 },
+        "stack": { "type": "array", "maxLength": 10 },
+        "metrics": { "type": "array", "maxLength": 6 },
+        "liveUrl": { "type": "string", "maxLength": 300 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "featured": { "type": "boolean" },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "accent": { "type": "string", "enum": ["cyan", "amber"] },
+        "previewType": { "type": "string", "enum": ["ecommerce", "agent", "schematool"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "index",
+        "title",
+        "category",
+        "year",
+        "summary",
+        "architectureNote",
+        "stack",
+        "metrics",
+        "liveUrl",
+        "githubUrl",
+        "featured",
+        "visible",
+        "order",
+        "accent",
+        "previewType",
+        "updatedAt"
+      ]
+    },
+    "Skill": {
+      "title": "Skill",
+      "description": "Categorized technical skill card.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["Frontend", "Backend", "Databases", "Generative AI"] },
+        "focus": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "proficiency": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "focus", "proficiency", "visible", "order", "updatedAt"]
+    },
+    "TimelineEntry": {
+      "title": "TimelineEntry",
+      "description": "Academic or engineering experience timeline item.",
+      "type": "object",
+      "properties": {
+        "index": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "period": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "highlights": { "type": "array", "maxLength": 8 },
+        "visible": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "index",
+        "period",
+        "title",
+        "organization",
+        "location",
+        "summary",
+        "highlights",
+        "visible",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Visitor contact inquiry submitted via the portfolio footer.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "read", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Global portfolio configuration document ('main')."
+    },
+    "/sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/PortfolioSection" },
+      "description": "Ordered built-in and custom portfolio sections."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio Bento-grid project documents."
+    },
+    "/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/Skill" },
+      "description": "Categorized technical capability documents."
+    },
+    "/timeline/{entryId}": {
+      "schema": { "$ref": "#/entities/TimelineEntry" },
+      "description": "Education and experience timeline documents."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private visitor contact messages readable only by admin."
+    }
+  }
+}
